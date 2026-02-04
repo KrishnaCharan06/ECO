@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EcoAware Community</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #121212;
+      color: #fff;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    header {
+      background: #1e1e1e;
+      padding: 1rem;
+      text-align: center;
+    }
+    nav {
+      background: #2c2c2c;
+      display: flex;
+      justify-content: center;
+      padding: 1rem;
+      gap: 2rem;
+    }
+    nav button {
+      background: #4caf50;
+      color: white;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    main {
+      padding: 1rem;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.5rem;
+      background-color: #2c2c2c;
+      color: white;
+      border: none;
+      border-radius: 4px;
+    }
+    button.submit-btn {
+      background: #4caf50;
+    }
+    .tips, .map, .stats {
+      margin-top: 2rem;
+      padding: 1rem;
+      background: #1e1e1e;
+      border-radius: 8px;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>EcoAware Community</h1>
+    <p>Report issues, view impact, and get tips to save our planet</p>
+  </header>
+
+  <nav>
+    <button onclick="showTab('reportTab')">Report Issue</button>
+    <button onclick="showTab('statsTab')">Report Stats</button>
+  </nav>
+
+  <main>
+    <!-- Report Issue Section -->
+    <section id="reportTab">
+      <h2>Report an Environmental Issue</h2>
+      <form id="issueForm">
+        <div class="form-group">
+          <label for="type">Issue Type</label>
+          <select id="type">
+            <option value="">-- Select Issue Type --</option>
+            <option value="pollution">Pollution</option>
+            <option value="deforestation">Deforestation</option>
+            <option value="water">Water Wastage</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="pollutionSubGroup" style="display: none;">
+          <label for="pollutionType">Pollution Type</label>
+          <select id="pollutionType">
+            <option value="">-- Select Pollution Type --</option>
+            <option value="air">Air Pollution</option>
+            <option value="water">Water Pollution</option>
+            <option value="noise">Noise Pollution</option>
+            <option value="land">Land Pollution</option>
+            <option value="light">Light Pollution</option>
+            <option value="thermal">Thermal Pollution</option>
+            <option value="radioactive">Radioactive Pollution</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" rows="4"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="image">Image (optional)</label>
+          <input type="file" id="image" accept="image/*" />
+        </div>
+        <div class="form-group">
+          <label for="location">Location (optional)</label>
+          <input type="text" id="location" placeholder="Enter area or landmark" />
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="solved" /> Mark as solved
+          </label>
+        </div>
+        <button type="submit" class="submit-btn">Submit Report</button>
+      </form>
+    </section>
+
+    <!-- Report Stats Section -->
+    <section id="statsTab" class="hidden stats">
+      <h2>Report Statistics</h2>
+      <p>Total Reports Submitted: <span id="totalReports">0</span></p>
+      <p>Reports Marked as Solved: <span id="solvedReports">0</span></p>
+    </section>
+
+    <section class="tips">
+      <h2>Eco Tips</h2>
+      <ul>
+        <li>Turn off taps when not in use.</li>
+        <li>Plant native trees in your area.</li>
+        <li>Avoid single-use plastics.</li>
+        <li>Report illegal dumping.</li>
+      </ul>
+    </section>
+
+    <section class="map">
+      <h2>Reported Issues Map</h2>
+      <div style="height: 300px; background-color: #2c2c2c; text-align: center; padding-top: 130px;">
+        <p>Map Placeholder (Geolocation logic to be implemented)</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let totalReports = 0;
+    let solvedReports = 0;
+
+    function updateStats() {
+      document.getElementById("totalReports").textContent = totalReports;
+      document.getElementById("solvedReports").textContent = solvedReports;
+    }
+
+    document.getElementById('type').addEventListener('change', function () {
+      const pollutionGroup = document.getElementById('pollutionSubGroup');
+      pollutionGroup.style.display = this.value === 'pollution' ? 'block' : 'none';
+    });
+
+    document.getElementById('issueForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      const type = document.getElementById('type').value;
+      const pollutionType = document.getElementById('pollutionType').value;
+      const loc = document.getElementById('location').value;
+      const solved = document.getElementById('solved').checked;
+
+      if (type === '') {
+        alert("Please select an issue type.");
+        return;
+      }
+
+      // Impact Score logic
+      let score = 1;
+      if (type === 'pollution') {
+        switch (pollutionType) {
+          case 'air': score = 3; break;
+          case 'water': score = 4; break;
+          case 'noise': score = 2; break;
+          case 'land': score = 3; break;
+          case 'light': score = 2; break;
+          case 'thermal': score = 3; break;
+          case 'radioactive': score = 5; break;
+          default: score = 2;
+        }
+      } else if (type === 'deforestation') score = 4;
+      else if (type === 'water') score = 2;
+
+      if (loc) score += 1;
+
+      totalReports++;
+      if (solved) solvedReports++;
+      updateStats();
+
+      alert(`Issue logged. Estimated Impact Score: ${score}`);
+      document.getElementById('issueForm').reset();
+      document.getElementById('pollutionSubGroup').style.display = 'none';
+    });
+
+    function showTab(tabId) {
+      document.getElementById('reportTab').classList.add('hidden');
+      document.getElementById('statsTab').classList.add('hidden');
+      document.getElementById(tabId).classList.remove('hidden');
+    }
+
+    showTab('reportTab');
+    updateStats();
+  </script>
+</body>
+</html>
